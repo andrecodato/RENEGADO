@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0a10">
+  <title>Renegado — A Lenda da Rua Medieval</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <main class="game-shell" id="gameShell">
+    <canvas id="game" width="1600" height="900" aria-label="Jogo de plataforma Renegado — A Lenda da Rua Medieval"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- ====================== HUD ====================== -->
+    <div id="hud" class="hud is-hidden">
+      <div class="hud-top">
+        <div class="hud-panel hud-status">
+          <div class="hearts" id="hearts" aria-label="Vida"></div>
+          <div class="fury-row">
+            <span class="fury-label">FÚRIA</span>
+            <div class="fury-track"><div id="furyFill" class="fury-fill"></div></div>
+            <span id="furyHint" class="fury-key">L</span>
+          </div>
+        </div>
+
+        <div class="hud-panel hud-stage">
+          <span id="stageIndex" class="stage-index">FASE I</span>
+          <span id="stageName" class="stage-name">Beco do Enforcado</span>
+        </div>
+
+        <div class="hud-panel hud-stats">
+          <span class="stat" title="Tostões"><span class="coin-dot"></span><b id="hudCoins">0</b></span>
+          <span class="stat" title="Tempo"><span class="clock-dot"></span><b id="hudTime">00:00</b></span>
+          <button id="btnPause" class="icon-btn" type="button" aria-label="Pausar" title="Pausar (Esc)">II</button>
+        </div>
+      </div>
+
+      <div id="comboTag" class="combo-tag" aria-hidden="true"></div>
+      <div id="hintBox" class="hint-box is-hidden"></div>
+      <div id="toast" class="toast is-hidden"></div>
+
+      <div id="bossBar" class="boss-bar is-hidden">
+        <div class="boss-head">
+          <span id="bossName" class="boss-name">CAVALEIRO DO REI</span>
+          <span id="bossPhase" class="boss-phase"></span>
+        </div>
+        <div class="boss-track">
+          <div id="bossGhost" class="boss-ghost"></div>
+          <div id="bossFill" class="boss-fill"></div>
+          <div class="boss-notch" style="left:33.33%"></div>
+          <div class="boss-notch" style="left:66.66%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================== TELA INICIAL ====================== -->
+    <section id="titleScreen" class="screen title-screen">
+      <div class="title-content">
+        <p class="logo-kicker"><span></span> Crônicas da Rua Medieval <span></span></p>
+        <h1 class="logo" aria-label="Renegado">RENEGADO</h1>
+        <p class="logo-sub">Sangue, aço e lendas nas calçadas da Coroa.</p>
+        <div class="title-buttons">
+          <button id="btnStart" class="btn btn-primary btn-big" type="button">Começar a Jornada</button>
+          <button id="btnContinue" class="btn btn-primary btn-big is-hidden" type="button">Continuar a Jornada</button>
+          <div class="title-row">
+            <button id="btnStages" class="btn" type="button">Fases</button>
+            <button id="btnHowTo" class="btn" type="button">Como Jogar</button>
+            <button id="btnBestiary" class="btn" type="button">Bestiário</button>
+          </div>
+          <button id="btnTitleSound" class="btn btn-ghost" type="button">Som: ligado</button>
+        </div>
+        <p class="title-foot">Um conto de vingança em três ruas amaldiçoadas.</p>
+      </div>
+      <div class="title-mark" aria-hidden="true">✦</div>
+    </section>
+
+    <!-- ====================== PAUSA ====================== -->
+    <section id="pauseScreen" class="screen is-hidden">
+      <div class="card card-sm">
+        <p class="eyebrow">A jornada espera</p>
+        <h2>Pausa</h2>
+        <div class="btn-col">
+          <button id="btnResume" class="btn btn-primary" type="button">Continuar</button>
+          <button id="btnRestart" class="btn" type="button">Reiniciar fase</button>
+          <button id="btnPauseSound" class="btn" type="button">Som: ligado</button>
+          <button id="btnPauseMenu" class="btn btn-ghost" type="button">Sair para o menu</button>
+        </div>
+        <p class="controls-mini"><b>A/D</b> mover · <b>Espaço</b> pular · <b>J</b> golpe · <b>K</b> esquiva · <b>L</b> fúria</p>
+      </div>
+    </section>
+
+    <!-- ====================== DERROTA ====================== -->
+    <section id="deadScreen" class="screen is-hidden">
+      <div class="card card-sm dead-card">
+        <p class="eyebrow">Fim da linha</p>
+        <h2>Abatido pela Coroa</h2>
+        <p id="deadMsg" class="lore-text">A rua medieval não perdoa quem anda sozinho.</p>
+        <div class="btn-row">
+          <button id="btnRetry" class="btn btn-primary" type="button">Tentar de novo</button>
+          <button id="btnDeadMenu" class="btn btn-ghost" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== FASE CONCLUÍDA ====================== -->
+    <section id="clearScreen" class="screen is-hidden">
+      <div class="card card-md">
+        <p id="clearEyebrow" class="eyebrow">Fase I concluída</p>
+        <h2 id="clearTitle">O beco está limpo. Por enquanto.</h2>
+        <div class="clear-layout">
+          <div class="rank-box">
+            <span class="rank-label">Classificação</span>
+            <span id="clearRank" class="rank-letter">A</span>
+          </div>
+          <div class="clear-info">
+            <div class="stats-grid">
+              <div><span>Tempo</span><b id="clearTime">00:00</b></div>
+              <div><span>Tostões</span><b id="clearCoins">0</b></div>
+              <div><span>Golpes certeiros</span><b id="clearHits">0</b></div>
+              <div><span>Dano sofrido</span><b id="clearDamage">0</b></div>
+            </div>
+            <p id="clearLore" class="lore-text"></p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btnNextStage" class="btn btn-primary" type="button">Avançar</button>
+          <button id="btnClearMenu" class="btn btn-ghost" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== FINAL ====================== -->
+    <section id="endingScreen" class="screen is-hidden">
+      <div class="card card-md ending-card">
+        <p class="eyebrow">A lenda chega ao fim</p>
+        <h2 id="endingTitle">A Coroa Caiu</h2>
+        <p id="endingText" class="lore-text"></p>
+        <div class="stats-grid ending-stats" id="endingStats"></div>
+        <div class="btn-row">
+          <button id="btnEndingMenu" class="btn btn-primary" type="button">Voltar ao início</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== MODAL ====================== -->
+    <div id="modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <button id="btnModalClose" class="modal-close" type="button" aria-label="Fechar">✕</button>
+        <p id="modalKicker" class="eyebrow">Arquivos da Coroa</p>
+        <h2 id="modalTitle">Título</h2>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ====================== INTRO DE CHEFE ====================== -->
+    <div id="bossIntro" class="boss-intro is-hidden" aria-hidden="true">
+      <div class="boss-intro-banner">
+        <span id="bossIntroKicker" class="eyebrow">Lenda urbana</span>
+        <h2 id="bossIntroName">CÃO NEGRO</h2>
+        <p id="bossIntroSub">Alfa da Rua do Carcereiro</p>
+      </div>
+    </div>
+
+    <!-- ====================== CONTROLES DE TOQUE ====================== -->
+    <div id="touchControls" class="touch-controls is-hidden" aria-hidden="true">
+      <div class="touch-group touch-move">
+        <button class="tbtn" data-action="left" type="button" aria-label="Mover para a esquerda">◀</button>
+        <button class="tbtn" data-action="right" type="button" aria-label="Mover para a direita">▶</button>
+      </div>
+      <div class="touch-group touch-actions">
+        <button class="tbtn tbtn-small" data-action="fury" type="button" aria-label="Golpe de fúria">FÚRIA</button>
+        <button class="tbtn tbtn-small" data-action="dash" type="button" aria-label="Esquivar">ESQ.</button>
+        <button class="tbtn" data-action="attack" type="button" aria-label="Atacar">GOLPE</button>
+        <button class="tbtn tbtn-jump" data-action="jump" type="button" aria-label="Pular">PULAR</button>
+      </div>
+    </div>
+
+    <div id="fade" class="fade" aria-hidden="true"></div>
+  </main>
+
+  <p class="page-hint">Dica: jogue em tela cheia (F11) para a melhor experiência.</p>
+
+  <noscript>
+    <div class="noscript">Ative o JavaScript para entrar na rua medieval.</div>
+  </noscript>
+
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/bosses.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
